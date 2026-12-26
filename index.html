@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17251f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Year One | Workout Log</title>
+<style>
+:root{--bg:#f2f4f1;--panel:#fff;--ink:#1b2922;--muted:#6b786f;--line:#dce3dd;--green:#285b43;--green2:#e8f0ea;--gold:#b58a45;--red:#a64038;--shadow:0 8px 26px #17251f0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#17251f;color:#fff;padding:22px max(18px,calc((100vw - 1000px)/2));border-bottom:4px solid var(--gold)}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:10px;color:#c4d2c8;font-weight:800}.brand h1{font-size:25px;letter-spacing:-.04em;margin:3px 0}.brand p{margin:0;color:#c4d2c8;font-size:13px}
+main{max-width:1000px;margin:auto;padding:18px}
+nav{display:flex;gap:7px;overflow:auto;padding-bottom:13px}
+nav button,.button{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:#fff;color:var(--ink);font:600 13px inherit;cursor:pointer;white-space:nowrap}
+nav button.active,.button.primary{background:var(--green);border-color:var(--green);color:white}
+.button.subtle{background:var(--green2);border-color:var(--green2);color:var(--green)}
+.button.danger{background:#f9eae8;color:var(--red);border-color:#f1d5d1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:0 0 13px;box-shadow:var(--shadow)}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:-.02em}h3{font-size:15px;margin:0}
+.muted,.help{color:var(--muted);font-size:12px}.tag{display:inline-block;background:var(--green2);color:var(--green);border-radius:30px;padding:3px 8px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:11px;font-weight:750;color:var(--muted);margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid #cfd9d1;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.exercise{padding:13px 0;border-top:1px solid var(--line)}.exercise:first-child{border-top:0}
+.exhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.sethead,.setrow{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 35px;gap:7px;align-items:center}
+.sethead{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;padding:0 4px 4px}
+.setrow{margin:5px 0}.setrow .num{font-size:12px;color:var(--muted);padding-left:4px}.setrow input{padding:8px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:var(--green2);border-radius:10px;padding:12px}.metric strong{display:block;font-size:22px;letter-spacing:-.04em}.metric span{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.07em}
+.sessioncard{border:1px solid var(--line);border-radius:10px;padding:13px;margin:9px 0}
+.sessioncard p{margin:6px 0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:10px;color:var(--muted);text-transform:uppercase}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.hidden{display:none!important}
+.progressline{height:7px;border-radius:8px;background:#e6ebe7;overflow:hidden;margin:7px 0 2px}.progressline i{display:block;height:100%;background:var(--green);border-radius:8px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
+@media(max-width:600px){main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:13px}.brand h1{font-size:22px}.metrics .metric{padding:9px}.metric strong{font-size:19px}.sethead,.setrow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 30px;gap:5px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div><div class="eyebrow">Strength training log</div><h1>YEAR ONE</h1><p>Bigger Leaner Stronger · Personal training record</p></div><span class="tag" style="background:#31483a;color:#dbe8df">Offline ready</span></div></header>
+<main>
+<nav>
+<button class="active" data-tab="today">Workout</button>
+<button data-tab="cardio">Cardio</button><button data-tab="kettlebells">Kettlebells</button><button data-tab="history">Training log</button>
+<button data-tab="progress">Progress</button>
+<button data-tab="data">Backup</button>
+</nav>
+
+<section id="today" class="tab">
+ <div class="panel">
+  <div class="topline"><h2>Start a session</h2><span class="tag">3-day split</span></div>
+  <div class="grid">
+   <div><label for="session">WORKOUT</label><select id="session"><option value="A">Push</option><option value="B">Pull</option><option value="C">Legs</option></select></div>
+   <div><label for="date">DATE</label><input id="date" type="date" lang="en-GB"></div>
+  </div>
+  <p class="help">Enter your working sets. Tick each set when completed. Your previous best is shown beside each exercise when available.</p>
+ </div>
+ <div class="panel"><div id="workoutExercises"></div></div>
+ <div class="panel">
+  <label for="notes">SESSION NOTES</label><textarea id="notes" rows="2" placeholder="Energy, technique, anything to remember..."></textarea>
+  <div class="actions"><button class="button primary" id="save">Save completed workout</button><button class="button" id="reset">Reset entries</button></div><p class="help" id="message" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="cardio" class="tab hidden">
+ <div class="panel">
+  <div class="topline"><h2>Log a cardio session</h2><span class="tag">Cardio</span></div>
+  <div class="grid">
+   <div><label for="cardioType">ACTIVITY</label><select id="cardioType"><option>Row</option><option>Treadmill</option><option>Bike</option><option>Swim</option></select></div>
+   <div><label for="cardioDate">DATE</label><input id="cardioDate" type="date" lang="en-GB"></div>
+   <div><label for="cardioDuration">DURATION · MINUTES</label><input id="cardioDuration" type="number" min="0" step="1" placeholder="e.g. 30"></div>
+   <div><label for="cardioDistance">DISTANCE</label><input id="cardioDistance" type="number" min="0" step=".01" placeholder="e.g. 5"></div>
+   <div><label for="cardioUnit">DISTANCE UNIT</label><select id="cardioUnit"><option value="km">Kilometres</option><option value="m">Metres</option></select></div>
+   <div><label for="cardioEffort">EFFORT (OPTIONAL)</label><select id="cardioEffort"><option value="">Not recorded</option><option>Easy</option><option>Moderate</option><option>Hard</option><option>Very hard</option></select></div>
+  </div>
+  <p class="help">For swimming, choose metres if you are recording pool lengths. Distance and duration are optional, but enter at least one.</p>
+  <label for="cardioNotes">SESSION NOTES</label><textarea id="cardioNotes" rows="2" placeholder="Pace, intervals, pool length, resistance, how it felt..."></textarea>
+  <div class="actions"><button class="button primary" id="saveCardio">Save cardio session</button><button class="button" id="resetCardio">Reset entries</button></div>
+  <p class="help" id="cardioMessage" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="kettlebells" class="tab hidden">
+ <div class="panel">
+  <div class="topline"><h2>Log a kettlebell session</h2><span class="tag">Kettlebells</span></div>
+  <div class="grid">
+   <div><label>WORKOUT</label><div class="tag" style="display:inline-block">Simple &amp; Sinister</div></div>
+   <div><label for="kbDate">DATE</label><input id="kbDate" type="date" lang="en-GB"></div>
+   <div id="kbSwingField"><label for="kbSwingWeight">SWING WEIGHT · KG</label><input id="kbSwingWeight" type="number" min="0" step="0.5" placeholder="e.g. 16"></div>
+   <div id="kbGetupField"><label for="kbGetupWeight">TURKISH GET-UP WEIGHT · KG</label><input id="kbGetupWeight" type="number" min="0" step="0.5" placeholder="e.g. 12"></div>
+  </div>
+  <div id="kbSimpleDetails">
+   <p class="help"><b>Simple &amp; Sinister format:</b> 100 two-hand swings (10 × 10), then 10 Turkish get-ups (5 per side). Record the time taken for each part. Reference targets: swings in 5 minutes; get-ups in 10 minutes.</p>
+   <div class="grid">
+    <div><label for="kbSwingReps">SWING REPS COMPLETED</label><input id="kbSwingReps" type="number" min="0" step="1" value="100"></div>
+    <div><label for="kbSwingTime">SWING TIME · MINUTES</label><input id="kbSwingTime" type="number" min="0" step="0.1" placeholder="e.g. 5"></div>
+    <div><label for="kbGetupReps">TURKISH GET-UPS COMPLETED</label><input id="kbGetupReps" type="number" min="0" step="1" value="10"></div>
+    <div><label for="kbGetupTime">GET-UP TIME · MINUTES</label><input id="kbGetupTime" type="number" min="0" step="0.1" placeholder="e.g. 10"></div>
+   </div>
+  </div>
+  <label for="kbNotes">SESSION NOTES</label><textarea id="kbNotes" rows="2" placeholder="How it felt, time taken, technique notes..."></textarea>
+  <div class="actions"><button class="button primary" id="saveKettlebell">Save kettlebell session</button><button class="button" id="resetKettlebell">Reset entries</button></div>
+  <p class="help" id="kbMessage" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="history" class="tab hidden"><div class="panel"><div class="topline"><h2>Training log</h2><span class="muted" id="historyCount"></span></div><div id="historyList"></div></div></section>
+
+<section id="progress" class="tab hidden">
+ <div class="panel"><h2>Training overview</h2><div class="metrics" id="overview"></div></div>
+ <div class="panel"><h2>Main lift records</h2><div id="liftProgress"></div></div>
+ <div class="panel"><h2>Kettlebell weight records</h2><div id="kettlebellProgress"></div></div>
+ <div class="panel"><h2>Body measurements</h2><div class="grid">
+  <div><label for="measureDate">DATE</label><input type="date" lang="en-GB" id="measureDate"></div>
+  <div><label for="bodyweight">BODYWEIGHT (KG)</label><input type="number" step=".1" id="bodyweight" placeholder="e.g. 82"></div>
+  <div><label for="waist">WAIST (INCHES)</label><input type="number" step=".1" id="waist" placeholder="e.g. 34"></div>
+ </div><div class="actions"><button class="button primary" id="addMeasure">Save measurement</button></div><div id="measurements"></div></div>
+</section>
+
+
+
+<section id="data" class="tab hidden">
+ <div class="panel"><h2>Your training record</h2><p class="muted">Workouts, kettlebell sessions, cardio and measurements are saved in this browser on this device. They remain available offline. Export a backup periodically and keep it somewhere safe if you want to preserve your records when changing device or browser.</p><div class="actions"><button class="button primary" id="export">Export backup file</button><label class="button" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Import backup<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="help" id="backupMessage"></p></div>
+ <div class="panel"><h2>Clear local data</h2><p class="muted">This permanently deletes all workouts, kettlebell sessions, cardio and measurements saved in this browser.</p><button class="button danger" id="erase">Delete all records</button></div>
+</section>
+<footer>YEAR ONE WORKOUT LOG · Stored locally on this device</footer>
+</main>
+<script>
+const STORE='yearOneWorkoutLog_v2';
+const plan={
+ A:[
+  ['Barbell bench press','Push',3,'4–6'],['Incline barbell bench press','Push',3,'4–6'],['Dumbbell bench press','Push',3,'6–8'],['Triceps pushdown','Push',3,'6–8']
+ ],
+ B:[
+  ['Barbell deadlift','Pull',3,'4–6'],['One-arm dumbbell row','Pull',3,'4–6'],['Lat pulldown','Pull',3,'6–8'],['Alternating dumbbell curl','Pull',3,'6–8']
+ ],
+ C:[
+  ['Barbell squat','Legs',3,'4–6'],['Leg curl','Legs',3,'6–8'],['Leg press','Legs',3,'6–8'],['Dumbbell lunge (walking or in-place)','Legs',3,'6–8']
+ ]
+};
+const names={A:'Push',B:'Pull',C:'Legs'};
+let db=read();
+function read(){try{const saved=JSON.parse(localStorage.getItem(STORE))||{};return{workouts:Array.isArray(saved.workouts)?saved.workouts:[],measurements:Array.isArray(saved.measurements)?saved.measurements:[],cardio:Array.isArray(saved.cardio)?saved.cardio:[],kettlebells:Array.isArray(saved.kettlebells)?saved.kettlebells:[]}}catch(e){return{workouts:[],measurements:[],cardio:[],kettlebells:[]}}}
+function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
+function formatDate(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(s)}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const today=()=>new Date().toISOString().slice(0,10);
+date.value=today();measureDate.value=today();document.getElementById('cardioDate').value=today();document.getElementById('kbDate').value=today();
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='history')renderHistory();if(b.dataset.tab==='progress')renderProgress()}));
+function bestFor(ex){let best=0;db.workouts.forEach(w=>w.exercises.forEach(e=>{if(e.name===ex)e.sets.forEach(s=>best=Math.max(best,s.weight||0))}));return best}
+function renderWorkout(){
+ const key=session.value;
+ workoutExercises.innerHTML=plan[key].map(([name,cat,count,reps],idx)=>{const prev=bestFor(name);return `<div class="exercise" data-name="${safe(name)}"><div class="exhead"><div><h3>${safe(name)}</h3><span class="muted">${cat} · ${count} sets × ${reps} reps</span></div><div style="text-align:right"><span class="tag">${cat}</span><div class="muted" style="margin-top:5px">${prev?'Best: '+prev+' kg':'No record yet'}</div></div></div><div class="sethead"><span>Set</span><span>Weight · kg</span><span>Reps</span><span>Done</span></div>${Array.from({length:count},(_,i)=>`<div class="setrow"><span class="num">${i+1}</span><input type="number" min="0" step=".5" placeholder="kg" aria-label="${safe(name)} set ${i+1} weight"><input type="number" min="0" step="1" placeholder="reps" aria-label="${safe(name)} set ${i+1} reps"><input type="checkbox" aria-label="Set ${i+1} completed"></div>`).join('')}</div>`}).join('');
+}
+session.addEventListener('change',renderWorkout);renderWorkout();
+save.onclick=()=>{
+ const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
+ if(!exercises.length){message.textContent='Enter at least one set before saving.';return}
+ db.workouts.unshift({id:Date.now(),date:date.value||today(),day:session.value,name:names[session.value],notes:notes.value,exercises});
+ saveDB();notes.value='';message.textContent='Workout saved. Your record is stored on this device.';renderWorkout();
+};
+reset.onclick=()=>{renderWorkout();notes.value='';message.textContent='Entries reset.'};
+
+document.getElementById('saveCardio').onclick=()=>{
+ const type=document.getElementById('cardioType').value;
+ const duration=Number(document.getElementById('cardioDuration').value)||0;
+ const distance=Number(document.getElementById('cardioDistance').value)||0;
+ const unit=document.getElementById('cardioUnit').value;
+ if(duration<0||distance<0){document.getElementById('cardioMessage').textContent='Duration and distance cannot be negative.';return}
+ if(!duration&&!distance){document.getElementById('cardioMessage').textContent='Enter a duration or distance before saving.';return}
+ db.cardio=db.cardio||[];
+ db.cardio.unshift({id:Date.now(),type,date:document.getElementById('cardioDate').value||today(),duration,distance,unit,effort:document.getElementById('cardioEffort').value,notes:document.getElementById('cardioNotes').value});
+ saveDB();
+ document.getElementById('cardioDuration').value='';
+ document.getElementById('cardioDistance').value='';
+ document.getElementById('cardioEffort').value='';
+ document.getElementById('cardioNotes').value='';
+ document.getElementById('cardioMessage').textContent='Cardio session saved.';
+ renderHistory();
+};
+document.getElementById('resetCardio').onclick=()=>{
+ ['cardioDuration','cardioDistance','cardioNotes'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('cardioEffort').value='';
+ document.getElementById('cardioMessage').textContent='Entries reset.';
+};
+function renderCardioHistory(){
+ const list=db.cardio||[];
+ document.getElementById('cardioCount').textContent=list.length+' sessions';
+ const root=document.getElementById('cardioHistory');
+ if(!list.length){root.innerHTML='<div class="empty">No cardio sessions recorded yet.</div>';return}
+ root.innerHTML=list.map(c=>`<div class="sessioncard"><div class="topline"><div><h3>${safe(c.type)}</h3><span class="muted">${safe(formatDate(c.date))}</span></div><button class="button danger" data-cardio-delete="${c.id}">Delete</button></div><p>${c.duration?`<b>${c.duration} min</b>`:''}${c.duration&&c.distance?' · ':''}${c.distance?`<b>${c.distance} ${safe(c.unit)}</b>`:''}${c.effort?' · '+safe(c.effort):''}</p>${c.notes?`<p class="muted">${safe(c.notes)}</p>`:''}</div>`).join('');
+ root.querySelectorAll('[data-cardio-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this cardio session?')){db.cardio=db.cardio.filter(c=>c.id!==Number(b.dataset.cardioDelete));saveDB();renderCardioHistory()}});
+}
+
+document.getElementById('saveKettlebell').onclick=()=>{
+ const swingWeight=Number(document.getElementById('kbSwingWeight').value)||0;
+ const getupWeight=Number(document.getElementById('kbGetupWeight').value)||0;
+ if(!swingWeight&&!getupWeight){document.getElementById('kbMessage').textContent='Enter at least one kettlebell weight.';return}
+ db.kettlebells=db.kettlebells||[];
+ db.kettlebells.unshift({id:Date.now(),type:'Simple & Sinister',date:document.getElementById('kbDate').value||today(),swingWeight,getupWeight,swingReps:Number(document.getElementById('kbSwingReps').value)||0,swingTime:Number(document.getElementById('kbSwingTime').value)||0,getupReps:Number(document.getElementById('kbGetupReps').value)||0,getupTime:Number(document.getElementById('kbGetupTime').value)||0,notes:document.getElementById('kbNotes').value});
+ saveDB();
+ ['kbSwingWeight','kbGetupWeight','kbSwingTime','kbGetupTime','kbNotes'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('kbSwingReps').value=100;document.getElementById('kbGetupReps').value=10;
+ document.getElementById('kbMessage').textContent='Simple & Sinister session saved.';renderHistory();
+};
+document.getElementById('resetKettlebell').onclick=()=>{['kbSwingWeight','kbGetupWeight','kbSwingTime','kbGetupTime','kbNotes'].forEach(id=>document.getElementById(id).value='');
+ document.getElementById('kbSwingReps').value=100;document.getElementById('kbGetupReps').value=10;document.getElementById('kbMessage').textContent='Entries reset.'};
+function renderKettlebellHistory(){
+ const list=db.kettlebells||[];document.getElementById('kbCount').textContent=list.length+' sessions';
+ const root=document.getElementById('kbHistory');
+ if(!list.length){root.innerHTML='<div class="empty">No kettlebell sessions recorded yet.</div>';return}
+ root.innerHTML=list.map(k=>`<div class="sessioncard"><div class="topline"><div><h3>${k.type==='100 Swings'?'100 Swings (older entry)': 'Simple &amp; Sinister'}</h3><span class="muted">${safe(formatDate(k.date))}</span></div><button class="button danger" data-kb-delete="${k.id}">Delete</button></div><p>${k.type==='Simple & Sinister'?`Swings: <b>${k.swingWeight||'—'} kg</b> · ${k.swingReps??100} reps · ${k.swingTime?`${k.swingTime} min`:'time not recorded'}<br>Turkish get-ups: <b>${k.getupWeight||'—'} kg</b> · ${k.getupReps??10} reps · ${k.getupTime?`${k.getupTime} min`:'time not recorded'}`:`100 swings: <b>${k.weight||'—'} kg</b>`}</p>${k.notes?`<p class="muted">${safe(k.notes)}</p>`:''}</div>`).join('');
+ root.querySelectorAll('[data-kb-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this kettlebell session?')){db.kettlebells=db.kettlebells.filter(k=>k.id!==Number(b.dataset.kbDelete));saveDB();renderKettlebellHistory()}});
+}
+
+function renderHistory(){
+ const entries=[
+  ...(db.workouts||[]).map(w=>({kind:'workout',date:w.date,id:w.id,data:w})),
+  ...(db.cardio||[]).map(c=>({kind:'cardio',date:c.date,id:c.id,data:c})),
+  ...(db.kettlebells||[]).map(k=>({kind:'kettlebell',date:k.date,id:k.id,data:k}))
+ ].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ historyCount.textContent=entries.length+' sessions';
+ if(!entries.length){historyList.innerHTML='<div class="empty">No sessions recorded yet. Log your first workout to get started.</div>';return}
+ historyList.innerHTML=entries.map(entry=>{
+  const x=entry.data;
+  if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight||'—'} kg × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  if(entry.kind==='cardio') return `<div class="sessioncard"><div class="topline"><div><h3>Cardio · ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="cardio" data-id="${x.id}">Delete</button></div><p>${x.duration?`<b>${x.duration} min</b>`:''}${x.duration&&x.distance?' · ':''}${x.distance?`<b>${x.distance} ${safe(x.unit)}</b>`:''}${x.effort?' · '+safe(x.effort):''}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  return `<div class="sessioncard"><div class="topline"><div><h3>Kettlebells · Simple &amp; Sinister</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="kettlebell" data-id="${x.id}">Delete</button></div><p>Swings: <b>${x.swingWeight||'—'} kg</b> · ${x.swingReps??100} reps · ${x.swingTime?`${x.swingTime} min`:'time not recorded'}<br>Turkish get-ups: <b>${x.getupWeight||'—'} kg</b> · ${x.getupReps??10} reps · ${x.getupTime?`${x.getupTime} min`:'time not recorded'}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+ }).join('');
+ historyList.querySelectorAll('[data-log-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this session from your training log?'))return;const id=Number(b.dataset.id);if(b.dataset.logDelete==='workout')db.workouts=db.workouts.filter(x=>x.id!==id);if(b.dataset.logDelete==='cardio')db.cardio=db.cardio.filter(x=>x.id!==id);if(b.dataset.logDelete==='kettlebell')db.kettlebells=db.kettlebells.filter(x=>x.id!==id);saveDB();renderHistory()});
+}
+function renderProgress(){
+ const sets=db.workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.length,0),0);
+ overview.innerHTML=`<div class="metric"><strong>${db.workouts.length+(db.cardio||[]).length+(db.kettlebells||[]).length}</strong><span>Sessions</span></div><div class="metric"><strong>${sets}</strong><span>Strength sets</span></div><div class="metric"><strong>${(db.cardio||[]).length}</strong><span>Cardio sessions</span></div>`;
+ liftProgress.innerHTML=['Back squat','Bench press','Deadlift'].map(n=>{let best=0,latest=0;for(const w of db.workouts){for(const e of w.exercises){if(e.name===n||e.name.startsWith(n+' ')){for(const s of e.sets){best=Math.max(best,s.weight||0);if(!latest||w.date>=latest.date)latest={date:w.date,weight:s.weight||0}}}}}return `<div class="exercise"><div class="topline"><b>${n}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+latest.weight+' kg · '+formatDate(latest.date):'Record your first session to see progress.'}</div></div>`}).join('');
+ const kb=db.kettlebells||[];
+ kettlebellProgress.innerHTML=[['Swing weight','swingWeight'],['Turkish get-up weight','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
+ measurements.innerHTML=db.measurements.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Weight</th><th>Waist</th><th></th></tr>${db.measurements.map((m,i)=>({m,i})).sort((a,b)=>b.m.date.localeCompare(a.m.date)).map(({m,i})=>`<tr><td>${safe(formatDate(m.date))}</td><td>${m.weight?m.weight+' kg':'—'}</td><td>${m.waist?m.waist+' in':'—'}</td><td><button class="button danger" data-measure-delete="${i}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="muted">No measurements saved yet.</p>';
+ measurements.querySelectorAll('[data-measure-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this body measurement?'))return;db.measurements.splice(Number(b.dataset.measureDelete),1);saveDB();renderProgress()});
+}
+addMeasure.onclick=()=>{const weight=Number(bodyweight.value)||null,w=Number(waist.value)||null;if(!weight&&!w){alert('Enter bodyweight or waist measurement.');return}db.measurements.push({date:measureDate.value||today(),weight,waist:w});saveDB();bodyweight.value='';waist.value='';renderProgress()};
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='year-one-workout-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);backupMessage.textContent='Backup exported.'};
+document.getElementById('import').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.workouts)||!Array.isArray(obj.measurements))throw Error();if(!confirm('Import this backup and replace the records currently in this browser?'))return;db={workouts:obj.workouts,measurements:obj.measurements,cardio:Array.isArray(obj.cardio)?obj.cardio:[],kettlebells:Array.isArray(obj.kettlebells)?obj.kettlebells:[]};saveDB();renderWorkout();backupMessage.textContent='Backup imported.'}catch(err){alert('Could not import that backup file.')}e.target.value=''};
+erase.onclick=()=>{if(confirm('Delete every workout and measurement saved in this browser? This cannot be undone.')){db={workouts:[],measurements:[],cardio:[],kettlebells:[]};saveDB();renderWorkout();renderHistory();renderProgress();backupMessage.textContent='All records deleted.'}};
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline support could not be registered:', err)));
+}
+</script>
+</body></html>
