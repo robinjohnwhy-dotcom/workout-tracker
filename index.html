@@ -54,9 +54,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 
 <section id="today" class="tab">
  <div class="panel">
-  <div class="topline"><h2>Start a session</h2><span class="tag">3-day split</span></div>
+  <div class="topline"><h2>Start a session</h2><span class="tag">Weights</span></div>
   <div class="grid">
-   <div><label for="session">WORKOUT</label><select id="session"><option value="A">Push</option><option value="B">Pull</option><option value="C">Legs</option></select></div>
+   <div><label for="session">WORKOUT</label><select id="session"><option value="A">Push</option><option value="B">Pull</option><option value="C">Legs</option><option value="D">Upper Body A</option><option value="E">Upper Body B</option></select></div>
    <div><label for="date">DATE</label><input id="date" type="date" lang="en-GB"></div>
   </div>
   <p class="help">Enter your working sets. Tick each set when completed. Your previous best is shown beside each exercise when available.</p>
@@ -141,10 +141,16 @@ const plan={
   ['Barbell deadlift','Pull',3,'4–6'],['One-arm dumbbell row','Pull',3,'4–6'],['Lat pulldown','Pull',3,'6–8'],['Alternating dumbbell curl','Pull',3,'6–8']
  ],
  C:[
-  ['Barbell squat','Legs',3,'4–6'],['Leg curl','Legs',3,'6–8'],['Leg press','Legs',3,'6–8'],['Dumbbell lunge (walking or in-place)','Legs',3,'6–8']
+  ['Barbell squat','Legs',3,'4–6'],['Leg curl','Legs',3,'6–8'],['Leg press','Legs',3,'6–8'],['Dumbbell lunge','Legs',3,'6–8']
+ ],
+ D:[
+  ['Seated dumbbell press','Upper Body A',3,'4–6'],['Dumbbell side lateral raise','Upper Body A',3,'6–8'],['Dumbbell rear lateral raise','Upper Body A',3,'6–8'],['Seated triceps press','Upper Body A',3,'6–8']
+ ],
+ E:[
+  ['Close-grip bench press','Upper Body B',3,'4–6'],['Chin-up','Upper Body B',3,'4–6'],['Seated cable row','Upper Body B',3,'6–8'],['Barbell curl','Upper Body B',3,'6–8']
  ]
 };
-const names={A:'Push',B:'Pull',C:'Legs'};
+const names={A:'Push',B:'Pull',C:'Legs',D:'Upper Body A',E:'Upper Body B'};
 let db=read();
 function read(){try{const saved=JSON.parse(localStorage.getItem(STORE))||{};return{workouts:Array.isArray(saved.workouts)?saved.workouts:[],measurements:Array.isArray(saved.measurements)?saved.measurements:[],cardio:Array.isArray(saved.cardio)?saved.cardio:[],kettlebells:Array.isArray(saved.kettlebells)?saved.kettlebells:[]}}catch(e){return{workouts:[],measurements:[],cardio:[],kettlebells:[]}}}
 function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
@@ -156,11 +162,11 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 function bestFor(ex){let best=0;db.workouts.forEach(w=>w.exercises.forEach(e=>{if(e.name===ex)e.sets.forEach(s=>best=Math.max(best,s.weight||0))}));return best}
 function renderWorkout(){
  const key=session.value;
- workoutExercises.innerHTML=plan[key].map(([name,cat,count,reps],idx)=>{const prev=bestFor(name);return `<div class="exercise" data-name="${safe(name)}"><div class="exhead"><div><h3>${safe(name)}</h3><span class="muted">${cat} · ${count} sets × ${reps} reps</span></div><div style="text-align:right"><span class="tag">${cat}</span><div class="muted" style="margin-top:5px">${prev?'Best: '+prev+' kg':'No record yet'}</div></div></div><div class="sethead"><span>Set</span><span>Weight · kg</span><span>Reps</span><span>Done</span></div>${Array.from({length:count},(_,i)=>`<div class="setrow"><span class="num">${i+1}</span><input type="number" min="0" step=".5" placeholder="kg" aria-label="${safe(name)} set ${i+1} weight"><input type="number" min="0" step="1" placeholder="reps" aria-label="${safe(name)} set ${i+1} reps"><input type="checkbox" aria-label="Set ${i+1} completed"></div>`).join('')}</div>`}).join('');
+ workoutExercises.innerHTML=plan[key].map(([name,cat,count,reps])=>{const isBodyweight=name==='Chin-up';const prev=bestFor(name);return `<div class="exercise" data-name="${safe(name)}"><div class="exhead"><div><h3>${safe(name)}</h3><span class="muted">${cat} · ${count} sets × ${reps} reps</span></div><div style="text-align:right"><span class="tag">${cat}</span>${isBodyweight?'':`<div class="muted" style="margin-top:5px">${prev?'Best: '+prev+' kg':'No record yet'}</div>`}</div></div><div class="sethead"><span>Set</span><span>${isBodyweight?'Load':'Weight · kg'}</span><span>Reps</span><span>Done</span></div>${Array.from({length:count},(_,i)=>`<div class="setrow"><span class="num">${i+1}</span>${isBodyweight?'<span class="muted">Bodyweight</span>':'<input type="number" min="0" step=".5" placeholder="kg" aria-label="'+safe(name)+' set '+(i+1)+' weight">'}<input type="number" min="0" step="1" placeholder="reps" aria-label="${safe(name)} set ${i+1} reps"><input type="checkbox" aria-label="Set ${i+1} completed"></div>`).join('')}</div>`}).join('');
 }
 session.addEventListener('change',renderWorkout);renderWorkout();
 save.onclick=()=>{
- const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
+ const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:card.dataset.name==='Chin-up'?'Bodyweight':Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
  if(!exercises.length){message.textContent='Enter at least one set before saving.';return}
  db.workouts.unshift({id:Date.now(),date:date.value||today(),day:session.value,name:names[session.value],notes:notes.value,exercises});
  saveDB();notes.value='';message.textContent='Workout saved. Your record is stored on this device.';renderWorkout();
@@ -229,7 +235,7 @@ function renderHistory(){
  if(!entries.length){historyList.innerHTML='<div class="empty">No sessions recorded yet. Log your first workout to get started.</div>';return}
  historyList.innerHTML=entries.map(entry=>{
   const x=entry.data;
-  if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight||'—'} kg × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight==='Bodyweight'?'Bodyweight':(set.weight||'—')+' kg'} × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   if(entry.kind==='cardio') return `<div class="sessioncard"><div class="topline"><div><h3>Cardio · ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="cardio" data-id="${x.id}">Delete</button></div><p>${x.duration?`<b>${x.duration} min</b>`:''}${x.duration&&x.distance?' · ':''}${x.distance?`<b>${x.distance} ${safe(x.unit)}</b>`:''}${x.effort?' · '+safe(x.effort):''}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   return `<div class="sessioncard"><div class="topline"><div><h3>Kettlebells · Simple &amp; Sinister</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="kettlebell" data-id="${x.id}">Delete</button></div><p>Swings: <b>${x.swingWeight||'—'} kg</b> · ${x.swingReps??100} reps · ${x.swingTime?`${x.swingTime} min`:'time not recorded'}<br>Turkish get-ups: <b>${x.getupWeight||'—'} kg</b> · ${x.getupReps??10} reps · ${x.getupTime?`${x.getupTime} min`:'time not recorded'}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
  }).join('');
@@ -240,7 +246,7 @@ function renderProgress(){
  overview.innerHTML=`<div class="metric"><strong>${db.workouts.length+(db.cardio||[]).length+(db.kettlebells||[]).length}</strong><span>Sessions</span></div><div class="metric"><strong>${sets}</strong><span>Strength sets</span></div><div class="metric"><strong>${(db.cardio||[]).length}</strong><span>Cardio sessions</span></div>`;
  liftProgress.innerHTML=['Back squat','Bench press','Deadlift'].map(n=>{let best=0,latest=0;for(const w of db.workouts){for(const e of w.exercises){if(e.name===n||e.name.startsWith(n+' ')){for(const s of e.sets){best=Math.max(best,s.weight||0);if(!latest||w.date>=latest.date)latest={date:w.date,weight:s.weight||0}}}}}return `<div class="exercise"><div class="topline"><b>${n}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+latest.weight+' kg · '+formatDate(latest.date):'Record your first session to see progress.'}</div></div>`}).join('');
  const kb=db.kettlebells||[];
- kettlebellProgress.innerHTML=[['Swing weight','swingWeight'],['Turkish get-up weight','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
+ kettlebellProgress.innerHTML=[['Swing','swingWeight'],['Turkish Get-Up','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
  measurements.innerHTML=db.measurements.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Weight</th><th>Waist</th><th></th></tr>${db.measurements.map((m,i)=>({m,i})).sort((a,b)=>b.m.date.localeCompare(a.m.date)).map(({m,i})=>`<tr><td>${safe(formatDate(m.date))}</td><td>${m.weight?m.weight+' kg':'—'}</td><td>${m.waist?m.waist+' in':'—'}</td><td><button class="button danger" data-measure-delete="${i}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="muted">No measurements saved yet.</p>';
  measurements.querySelectorAll('[data-measure-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this body measurement?'))return;db.measurements.splice(Number(b.dataset.measureDelete),1);saveDB();renderProgress()});
 }
