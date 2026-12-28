@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 <main>
 <nav>
 <button class="active" data-tab="today">Workout</button>
-<button data-tab="cardio">Cardio</button><button data-tab="kettlebells">Kettlebells</button><button data-tab="history">Training log</button>
+<button data-tab="cardio">Cardio</button><button data-tab="kettlebells">Kettlebells</button><button data-tab="timer">Timer</button><button data-tab="history">Training log</button>
 <button data-tab="progress">Progress</button>
 <button data-tab="data">Backup</button>
 </nav>
@@ -65,6 +65,32 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
  <div class="panel">
   <label for="notes">SESSION NOTES</label><textarea id="notes" rows="2" placeholder="Energy, technique, anything to remember..."></textarea>
   <div class="actions"><button class="button primary" id="save">Save completed workout</button><button class="button" id="reset">Reset entries</button></div><p class="help" id="message" aria-live="polite"></p>
+ </div>
+</section>
+
+
+<section id="timer" class="tab hidden">
+ <div class="panel">
+  <div class="topline"><h2>Interval timer</h2><span class="tag">Timer</span></div>
+  <div class="grid">
+   <div><label for="workMinutes">WORK · MINUTES</label><input id="workMinutes" type="number" min="0" max="99" value="0"></div>
+   <div><label for="workSeconds">WORK · SECONDS</label><input id="workSeconds" type="number" min="0" max="59" value="30"></div>
+   <div><label for="restMinutes">REST · MINUTES</label><input id="restMinutes" type="number" min="0" max="99" value="30"></div>
+   <div><label for="restSeconds">REST · SECONDS</label><input id="restSeconds" type="number" min="0" max="59" value="0"></div>
+   <div><label for="timerRounds">ROUNDS</label><input id="timerRounds" type="number" min="1" max="99" value="10"></div>
+  </div>
+  <div style="text-align:center;padding:20px 8px 10px">
+   <div id="timerPhase" class="tag">Ready</div>
+   <div id="timerDisplay" style="font-size:clamp(52px,15vw,76px);font-weight:800;letter-spacing:-.05em;line-height:1.2;font-variant-numeric:tabular-nums;margin:8px 0">00:30</div>
+   <div id="timerRound" class="muted">Round 1 of 10</div>
+  </div>
+  <div class="actions" style="justify-content:center">
+   <button class="button primary" id="timerStart">Start</button>
+   <button class="button" id="timerPause" disabled>Pause</button>
+   <button class="button" id="timerReset">Reset</button>
+   <button class="button" id="timerTestSound">Test sound</button>
+  </div>
+  <p class="help" id="timerMessage" aria-live="polite" style="text-align:center">Set your work, rest and round times, then press Start. A beep sounds at each interval change.</p>
  </div>
 </section>
 
@@ -162,11 +188,11 @@ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()
 function bestFor(ex){let best=0;db.workouts.forEach(w=>w.exercises.forEach(e=>{if(e.name===ex)e.sets.forEach(s=>best=Math.max(best,s.weight||0))}));return best}
 function renderWorkout(){
  const key=session.value;
- workoutExercises.innerHTML=plan[key].map(([name,cat,count,reps])=>{const isBodyweight=name==='Chin-up';const prev=bestFor(name);return `<div class="exercise" data-name="${safe(name)}"><div class="exhead"><div><h3>${safe(name)}</h3><span class="muted">${cat} · ${count} sets × ${reps} reps</span></div><div style="text-align:right"><span class="tag">${cat}</span>${isBodyweight?'':`<div class="muted" style="margin-top:5px">${prev?'Best: '+prev+' kg':'No record yet'}</div>`}</div></div><div class="sethead"><span>Set</span><span>${isBodyweight?'Load':'Weight · kg'}</span><span>Reps</span><span>Done</span></div>${Array.from({length:count},(_,i)=>`<div class="setrow"><span class="num">${i+1}</span>${isBodyweight?'<span class="muted">Bodyweight</span>':'<input type="number" min="0" step=".5" placeholder="kg" aria-label="'+safe(name)+' set '+(i+1)+' weight">'}<input type="number" min="0" step="1" placeholder="reps" aria-label="${safe(name)} set ${i+1} reps"><input type="checkbox" aria-label="Set ${i+1} completed"></div>`).join('')}</div>`}).join('');
+ workoutExercises.innerHTML=plan[key].map(([name,cat,count,reps],idx)=>{const prev=bestFor(name);return `<div class="exercise" data-name="${safe(name)}"><div class="exhead"><div><h3>${safe(name)}</h3><span class="muted">${cat} · ${count} sets × ${reps} reps</span></div><div style="text-align:right"><span class="tag">${cat}</span><div class="muted" style="margin-top:5px">${prev?'Best: '+prev+' kg':'No record yet'}</div></div></div><div class="sethead"><span>Set</span><span>Weight · kg</span><span>Reps</span><span>Done</span></div>${Array.from({length:count},(_,i)=>`<div class="setrow"><span class="num">${i+1}</span><input type="number" min="0" step=".5" placeholder="kg" aria-label="${safe(name)} set ${i+1} weight"><input type="number" min="0" step="1" placeholder="reps" aria-label="${safe(name)} set ${i+1} reps"><input type="checkbox" aria-label="Set ${i+1} completed"></div>`).join('')}</div>`}).join('');
 }
 session.addEventListener('change',renderWorkout);renderWorkout();
 save.onclick=()=>{
- const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:card.dataset.name==='Chin-up'?'Bodyweight':Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
+ const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
  if(!exercises.length){message.textContent='Enter at least one set before saving.';return}
  db.workouts.unshift({id:Date.now(),date:date.value||today(),day:session.value,name:names[session.value],notes:notes.value,exercises});
  saveDB();notes.value='';message.textContent='Workout saved. Your record is stored on this device.';renderWorkout();
@@ -235,7 +261,7 @@ function renderHistory(){
  if(!entries.length){historyList.innerHTML='<div class="empty">No sessions recorded yet. Log your first workout to get started.</div>';return}
  historyList.innerHTML=entries.map(entry=>{
   const x=entry.data;
-  if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight==='Bodyweight'?'Bodyweight':(set.weight||'—')+' kg'} × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight||'—'} kg × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   if(entry.kind==='cardio') return `<div class="sessioncard"><div class="topline"><div><h3>Cardio · ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="cardio" data-id="${x.id}">Delete</button></div><p>${x.duration?`<b>${x.duration} min</b>`:''}${x.duration&&x.distance?' · ':''}${x.distance?`<b>${x.distance} ${safe(x.unit)}</b>`:''}${x.effort?' · '+safe(x.effort):''}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   return `<div class="sessioncard"><div class="topline"><div><h3>Kettlebells · Simple &amp; Sinister</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="kettlebell" data-id="${x.id}">Delete</button></div><p>Swings: <b>${x.swingWeight||'—'} kg</b> · ${x.swingReps??100} reps · ${x.swingTime?`${x.swingTime} min`:'time not recorded'}<br>Turkish get-ups: <b>${x.getupWeight||'—'} kg</b> · ${x.getupReps??10} reps · ${x.getupTime?`${x.getupTime} min`:'time not recorded'}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
  }).join('');
@@ -246,7 +272,7 @@ function renderProgress(){
  overview.innerHTML=`<div class="metric"><strong>${db.workouts.length+(db.cardio||[]).length+(db.kettlebells||[]).length}</strong><span>Sessions</span></div><div class="metric"><strong>${sets}</strong><span>Strength sets</span></div><div class="metric"><strong>${(db.cardio||[]).length}</strong><span>Cardio sessions</span></div>`;
  liftProgress.innerHTML=['Back squat','Bench press','Deadlift'].map(n=>{let best=0,latest=0;for(const w of db.workouts){for(const e of w.exercises){if(e.name===n||e.name.startsWith(n+' ')){for(const s of e.sets){best=Math.max(best,s.weight||0);if(!latest||w.date>=latest.date)latest={date:w.date,weight:s.weight||0}}}}}return `<div class="exercise"><div class="topline"><b>${n}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+latest.weight+' kg · '+formatDate(latest.date):'Record your first session to see progress.'}</div></div>`}).join('');
  const kb=db.kettlebells||[];
- kettlebellProgress.innerHTML=[['Swing','swingWeight'],['Turkish Get-Up','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
+ kettlebellProgress.innerHTML=[['Swing weight','swingWeight'],['Turkish get-up weight','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
  measurements.innerHTML=db.measurements.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Weight</th><th>Waist</th><th></th></tr>${db.measurements.map((m,i)=>({m,i})).sort((a,b)=>b.m.date.localeCompare(a.m.date)).map(({m,i})=>`<tr><td>${safe(formatDate(m.date))}</td><td>${m.weight?m.weight+' kg':'—'}</td><td>${m.waist?m.waist+' in':'—'}</td><td><button class="button danger" data-measure-delete="${i}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="muted">No measurements saved yet.</p>';
  measurements.querySelectorAll('[data-measure-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this body measurement?'))return;db.measurements.splice(Number(b.dataset.measureDelete),1);saveDB();renderProgress()});
 }
@@ -254,6 +280,75 @@ addMeasure.onclick=()=>{const weight=Number(bodyweight.value)||null,w=Number(wai
 document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='year-one-workout-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);backupMessage.textContent='Backup exported.'};
 document.getElementById('import').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.workouts)||!Array.isArray(obj.measurements))throw Error();if(!confirm('Import this backup and replace the records currently in this browser?'))return;db={workouts:obj.workouts,measurements:obj.measurements,cardio:Array.isArray(obj.cardio)?obj.cardio:[],kettlebells:Array.isArray(obj.kettlebells)?obj.kettlebells:[]};saveDB();renderWorkout();backupMessage.textContent='Backup imported.'}catch(err){alert('Could not import that backup file.')}e.target.value=''};
 erase.onclick=()=>{if(confirm('Delete every workout and measurement saved in this browser? This cannot be undone.')){db={workouts:[],measurements:[],cardio:[],kettlebells:[]};saveDB();renderWorkout();renderHistory();renderProgress();backupMessage.textContent='All records deleted.'}};
+
+// Interval timer: uses a wall-clock deadline so it stays accurate between screen refreshes.
+let timerState={running:false,phase:'work',round:1,remaining:30,deadline:0,handle:null,audio:null};
+const timerInputs=['workMinutes','workSeconds','restMinutes','restSeconds','timerRounds'];
+function timerSettings(){
+ const vals=timerInputs.map(id=>Math.max(0,Number(document.getElementById(id).value)||0));
+ const [wm,ws,rm,rs,rounds]=vals;
+ return {work:Math.min(5999,wm*60+Math.min(59,ws)),rest:Math.min(5999,rm*60+Math.min(59,rs)),rounds:Math.max(1,Math.min(99,rounds))};
+}
+function timerFmt(sec){sec=Math.max(0,Math.ceil(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+async function timerUnlockAudio(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)throw new Error('Audio is not supported by this browser.');
+ if(!timerState.audio)timerState.audio=new C();
+ if(timerState.audio.state!=='running')await timerState.audio.resume();
+ if(timerState.audio.state!=='running')throw new Error('Audio is blocked. Check your phone media volume and browser sound settings.');
+}
+function timerBeep(count=1){
+ try{
+  if(!timerState.audio||timerState.audio.state!=='running')return;
+  for(let i=0;i<count;i++){
+   const osc=timerState.audio.createOscillator(),gain=timerState.audio.createGain(),at=timerState.audio.currentTime+i*.28;
+   osc.type='sine';osc.frequency.setValueAtTime(i===count-1?1050:780,at);
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.65,at+.025);gain.gain.setValueAtTime(.65,at+.13);gain.gain.exponentialRampToValueAtTime(.0001,at+.24);
+   osc.connect(gain);gain.connect(timerState.audio.destination);osc.start(at);osc.stop(at+.25);
+  }
+ }catch(e){document.getElementById('timerMessage').textContent='Could not play the alarm. Check media volume.';}
+ if(navigator.vibrate)navigator.vibrate(count===1?180:[180,100,180]);
+}
+function timerRender(){
+ const settings=timerSettings();
+ document.getElementById('timerPhase').textContent=timerState.phase==='work'?'WORK':timerState.phase==='rest'?'REST':timerState.phase==='done'?'Complete':'Ready';
+ document.getElementById('timerDisplay').textContent=timerFmt(timerState.remaining);
+ document.getElementById('timerRound').textContent=timerState.phase==='done'?'All rounds complete':`Round ${Math.min(timerState.round,settings.rounds)} of ${settings.rounds}`;
+ document.getElementById('timerStart').disabled=timerState.running||timerState.phase==='done';
+ document.getElementById('timerPause').disabled=!timerState.running;
+ timerInputs.forEach(id=>document.getElementById(id).disabled=timerState.running);
+}
+function timerStopLoop(){if(timerState.handle){clearInterval(timerState.handle);timerState.handle=null}}
+function timerFinish(){timerStopLoop();timerState.running=false;timerState.phase='done';timerState.remaining=0;timerBeep(3);document.getElementById('timerMessage').textContent='Finished! All rounds complete.';timerRender()}
+function timerTick(){
+ if(!timerState.running)return;
+ timerState.remaining=Math.max(0,(timerState.deadline-Date.now())/1000);
+ if(timerState.remaining<=0){
+  const settings=timerSettings();
+  if(timerState.phase==='work'&&settings.rest>0){timerState.phase='rest';timerState.remaining=settings.rest;timerState.deadline=Date.now()+settings.rest*1000;timerBeep();}
+  else if(timerState.round<settings.rounds){timerState.round++;timerState.phase='work';timerState.remaining=settings.work;timerState.deadline=Date.now()+settings.work*1000;timerBeep();}
+  else{timerFinish();return}
+ }
+ timerRender();
+}
+document.getElementById('timerStart').onclick=async()=>{
+ const settings=timerSettings();if(!settings.work){document.getElementById('timerMessage').textContent='Set a work time greater than zero.';return}
+ try{await timerUnlockAudio();}catch(e){document.getElementById('timerMessage').textContent=e.message||'Tap Test sound and allow audio.';return}
+ if(timerState.phase==='ready'||timerState.phase==='done'){timerState.phase='work';timerState.round=1;timerState.remaining=settings.work}
+ if(timerState.phase==='rest'&&!settings.rest){timerState.phase='work';timerState.remaining=settings.work}
+ timerState.deadline=Date.now()+timerState.remaining*1000;timerState.running=true;
+ document.getElementById('timerMessage').textContent='Timer running. Keep this app open for the most reliable alarms.';
+ timerBeep();timerRender();timerStopLoop();timerState.handle=setInterval(timerTick,200);
+};
+document.getElementById('timerTestSound').onclick=async()=>{
+ try{await timerUnlockAudio();timerBeep(2);document.getElementById('timerMessage').textContent='Sound test played. If you could not hear it, turn up your phone media volume.';}
+ catch(e){document.getElementById('timerMessage').textContent=e.message||'Audio could not be enabled in this browser.';}
+};
+document.getElementById('timerPause').onclick=()=>{if(!timerState.running)return;timerState.remaining=Math.max(0,(timerState.deadline-Date.now())/1000);timerState.running=false;timerStopLoop();document.getElementById('timerMessage').textContent='Paused.';timerRender()};
+document.getElementById('timerReset').onclick=()=>{timerStopLoop();timerState.running=false;timerState.phase='ready';timerState.round=1;timerState.remaining=timerSettings().work;document.getElementById('timerMessage').textContent='Timer reset.';timerRender()};
+timerInputs.forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(!timerState.running){timerState.phase='ready';timerState.round=1;timerState.remaining=timerSettings().work;timerRender()}}));
+timerState.remaining=timerSettings().work;timerRender();
+
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
