@@ -33,11 +33,15 @@ input[type=checkbox]{width:19px;height:19px;accent-color:var(--green)}
 .sethead{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;padding:0 4px 4px}
 .setrow{margin:5px 0}.setrow .num{font-size:12px;color:var(--muted);padding-left:4px}.setrow input{padding:8px;font-size:14px}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.measurement-current{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.measurement-current .metric{min-width:0}.measurement-current .metric strong{font-size:22px}.measurement-current-date{font-size:11px;color:var(--muted);margin-top:7px}
 .metric{background:var(--green2);border-radius:10px;padding:12px}.metric strong{display:block;font-size:22px;letter-spacing:-.04em}.metric span{font-size:10px;color:var(--muted);font-weight:750;text-transform:uppercase;letter-spacing:.07em}
 .sessioncard{border:1px solid var(--line);border-radius:10px;padding:13px;margin:9px 0}
 .sessioncard p{margin:6px 0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:10px;color:var(--muted);text-transform:uppercase}
 .empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.hidden{display:none!important}
 .progressline{height:7px;border-radius:8px;background:#e6ebe7;overflow:hidden;margin:7px 0 2px}.progressline i{display:block;height:100%;background:var(--green);border-radius:8px}
+.measurement-graphs{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}.history-graph{width:100%;height:auto;display:block;background:var(--green2);border-radius:10px}.history-graph polyline{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.history-graph circle{fill:var(--green)}
+.weekly-tracker{display:grid;gap:12px}.week-row{display:grid;grid-template-columns:92px repeat(7,minmax(0,1fr));align-items:center;gap:5px}.week-label{font-size:12px;font-weight:700}.day-cell{text-align:center;min-width:0}.day-name{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.day-date{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.5px solid #cbd4cd;background:transparent;vertical-align:middle}.dot.on{background:var(--green);border-color:var(--green)}.weekly-legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:11px}.weekly-legend span{display:flex;align-items:center;gap:5px}
+@media(max-width:600px){.week-row{grid-template-columns:65px repeat(7,minmax(0,1fr));gap:3px}.week-label{font-size:10px}.day-name{font-size:8px}.day-date{font-size:9px}.dot{width:12px;height:12px}}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 @media(max-width:600px){main{padding:12px}.grid{grid-template-columns:1fr}.panel{padding:13px}.brand h1{font-size:22px}.metrics .metric{padding:9px}.metric strong{font-size:19px}.sethead,.setrow{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 30px;gap:5px}}
 </style>
@@ -46,13 +50,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 <header><div class="brand"><div><div class="eyebrow">Strength training log</div><h1>YEAR ONE</h1><p>Bigger Leaner Stronger · Personal training record</p></div><span class="tag" style="background:#31483a;color:#dbe8df">Offline ready</span></div></header>
 <main>
 <nav>
-<button class="active" data-tab="today">Workout</button>
-<button data-tab="cardio">Cardio</button><button data-tab="kettlebells">Kettlebells</button><button data-tab="timer">Timer</button><button data-tab="history">Training log</button>
-<button data-tab="progress">Progress</button>
+<button class="active" data-tab="progress">Progress</button>
+<button data-tab="today">Workout</button>
+<button data-tab="cardio">Cardio</button><button data-tab="kettlebells">Kettlebells</button><button data-tab="yoga">Yoga</button><button data-tab="meditation">Meditation</button><button data-tab="timer">Timer</button><button data-tab="history">Training log</button>
 <button data-tab="data">Backup</button>
 </nav>
 
-<section id="today" class="tab">
+<section id="today" class="tab hidden">
  <div class="panel">
   <div class="topline"><h2>Start a session</h2><span class="tag">Weights</span></div>
   <div class="grid">
@@ -68,6 +72,41 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
  </div>
 </section>
 
+
+
+<section id="yoga" class="tab hidden">
+ <div class="panel">
+  <div class="topline"><h2>Yoga practice</h2><span class="tag">Yoga</span></div>
+  <div class="grid">
+   <div><label for="yogaType">PRACTICE</label><select id="yogaType"><option value="A">Sun Salutation A</option><option value="B">Sun Salutation B</option><option value="A&B">Sun Salutation A &amp; B</option></select></div>
+   <div><label for="yogaDate">DATE</label><input id="yogaDate" type="date" lang="en-GB"></div>
+  </div>
+  <p class="help">Choose a practice to see the sequence and round count. Complete the practice, then save the session to your training log.</p>
+ </div>
+ <div class="panel"><div id="yogaGuidance"></div></div>
+ <div class="panel">
+  <label for="yogaNotes">SESSION NOTES</label><textarea id="yogaNotes" rows="2" placeholder="How it felt, breathing, anything to remember..."></textarea>
+  <div class="actions"><button class="button primary" id="saveYoga">Save yoga session</button><button class="button" id="resetYoga">Reset entries</button></div>
+  <p class="help" id="yogaMessage" aria-live="polite"></p>
+ </div>
+</section>
+
+
+<section id="meditation" class="tab hidden">
+ <div class="panel">
+  <div class="topline"><h2>Meditation practice</h2><span class="tag">Meditation</span></div>
+  <div class="grid">
+   <div><label for="meditationType">PRACTICE TYPE</label><select id="meditationType"><option value="Zazen">Zazen</option><option value="Guided">Guided</option></select></div>
+   <div><label for="meditationDate">DATE</label><input id="meditationDate" type="date" lang="en-GB"></div>
+   <div><label for="meditationTime">TIME · MINUTES</label><input id="meditationTime" type="number" min="1" max="999" step="1" placeholder="e.g. 10"></div>
+  </div>
+ </div>
+ <div class="panel">
+  <label for="meditationNotes">SESSION NOTES</label><textarea id="meditationNotes" rows="2" placeholder="How it went, focus, anything to remember..."></textarea>
+  <div class="actions"><button class="button primary" id="saveMeditation">Save meditation session</button><button class="button" id="resetMeditation">Reset entries</button></div>
+  <p class="help" id="meditationMessage" aria-live="polite"></p>
+ </div>
+</section>
 
 <section id="timer" class="tab hidden">
  <div class="panel">
@@ -138,22 +177,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
 
 <section id="history" class="tab hidden"><div class="panel"><div class="topline"><h2>Training log</h2><span class="muted" id="historyCount"></span></div><div id="historyList"></div></div></section>
 
-<section id="progress" class="tab hidden">
- <div class="panel"><h2>Training overview</h2><div class="metrics" id="overview"></div></div>
+<section id="progress" class="tab">
+ <div class="panel"><div class="topline"><h2>Last seven days</h2><span class="muted">Rolling daily activity</span></div><div id="weeklyTracker" class="weekly-tracker"></div><div class="weekly-legend"><span><i class="dot exercise-dot"></i>Exercise</span><span><i class="dot yoga-dot"></i>Yoga</span><span><i class="dot meditation-dot"></i>Meditation</span></div></div>
  <div class="panel"><h2>Main lift records</h2><div id="liftProgress"></div></div>
  <div class="panel"><h2>Kettlebell weight records</h2><div id="kettlebellProgress"></div></div>
  <div class="panel"><h2>Body measurements</h2><div class="grid">
   <div><label for="measureDate">DATE</label><input type="date" lang="en-GB" id="measureDate"></div>
   <div><label for="bodyweight">BODYWEIGHT (KG)</label><input type="number" step=".1" id="bodyweight" placeholder="e.g. 82"></div>
   <div><label for="waist">WAIST (INCHES)</label><input type="number" step=".1" id="waist" placeholder="e.g. 34"></div>
- </div><div class="actions"><button class="button primary" id="addMeasure">Save measurement</button></div><div id="measurements"></div></div>
+ </div><div class="actions"><button class="button primary" id="addMeasure">Save measurement</button></div><div id="measurementCurrent" class="measurement-current"></div><div class="measurement-graphs"><div><h3>Weight history</h3><svg id="weightGraph" class="history-graph" viewBox="0 0 600 180" role="img" aria-label="Weight history graph"></svg></div><div><h3>Waist history</h3><svg id="waistGraph" class="history-graph" viewBox="0 0 600 180" role="img" aria-label="Waist history graph"></svg></div></div></div>
 </section>
 
 
 
 <section id="data" class="tab hidden">
- <div class="panel"><h2>Your training record</h2><p class="muted">Workouts, kettlebell sessions, cardio and measurements are saved in this browser on this device. They remain available offline. Export a backup periodically and keep it somewhere safe if you want to preserve your records when changing device or browser.</p><div class="actions"><button class="button primary" id="export">Export backup file</button><label class="button" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Import backup<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="help" id="backupMessage"></p></div>
- <div class="panel"><h2>Clear local data</h2><p class="muted">This permanently deletes all workouts, kettlebell sessions, cardio and measurements saved in this browser.</p><button class="button danger" id="erase">Delete all records</button></div>
+ <div class="panel"><h2>Your training record</h2><p class="muted">Workouts, kettlebell sessions, cardio, yoga and measurements are saved in this browser on this device. They remain available offline. Export a backup periodically and keep it somewhere safe if you want to preserve your records when changing device or browser.</p><div class="actions"><button class="button primary" id="export">Export backup file</button><label class="button" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer">Import backup<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="help" id="backupMessage"></p></div>
+ <div class="panel"><h2>Clear local data</h2><p class="muted">This permanently deletes all workouts, kettlebell sessions, cardio, yoga and measurements saved in this browser.</p><button class="button danger" id="erase">Delete all records</button></div>
 </section>
 <footer>YEAR ONE WORKOUT LOG · Stored locally on this device</footer>
 </main>
@@ -178,12 +217,12 @@ const plan={
 };
 const names={A:'Push',B:'Pull',C:'Legs',D:'Upper Body A',E:'Upper Body B'};
 let db=read();
-function read(){try{const saved=JSON.parse(localStorage.getItem(STORE))||{};return{workouts:Array.isArray(saved.workouts)?saved.workouts:[],measurements:Array.isArray(saved.measurements)?saved.measurements:[],cardio:Array.isArray(saved.cardio)?saved.cardio:[],kettlebells:Array.isArray(saved.kettlebells)?saved.kettlebells:[]}}catch(e){return{workouts:[],measurements:[],cardio:[],kettlebells:[]}}}
+function read(){try{const saved=JSON.parse(localStorage.getItem(STORE))||{};return{workouts:Array.isArray(saved.workouts)?saved.workouts:[],measurements:Array.isArray(saved.measurements)?saved.measurements:[],cardio:Array.isArray(saved.cardio)?saved.cardio:[],kettlebells:Array.isArray(saved.kettlebells)?saved.kettlebells:[],yoga:Array.isArray(saved.yoga)?saved.yoga:[],meditation:Array.isArray(saved.meditation)?saved.meditation:[]}}catch(e){return{workouts:[],measurements:[],cardio:[],kettlebells:[],yoga:[]}}}
 function saveDB(){localStorage.setItem(STORE,JSON.stringify(db))}
 function formatDate(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(s)}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const today=()=>new Date().toISOString().slice(0,10);
-date.value=today();measureDate.value=today();document.getElementById('cardioDate').value=today();document.getElementById('kbDate').value=today();
+date.value=today();measureDate.value=today();document.getElementById('cardioDate').value=today();document.getElementById('kbDate').value=today();document.getElementById('yogaDate').value=today();document.getElementById('meditationDate').value=today();
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='history')renderHistory();if(b.dataset.tab==='progress')renderProgress()}));
 function bestFor(ex){let best=0;db.workouts.forEach(w=>w.exercises.forEach(e=>{if(e.name===ex)e.sets.forEach(s=>best=Math.max(best,s.weight||0))}));return best}
 function renderWorkout(){
@@ -195,7 +234,7 @@ save.onclick=()=>{
  const exercises=[...workoutExercises.querySelectorAll('.exercise')].map(card=>({name:card.dataset.name,sets:[...card.querySelectorAll('.setrow')].map(r=>({weight:Number(r.children[1].value)||0,reps:Number(r.children[2].value)||0,done:r.children[3].checked})).filter(s=>s.weight||s.reps)})).filter(e=>e.sets.length);
  if(!exercises.length){message.textContent='Enter at least one set before saving.';return}
  db.workouts.unshift({id:Date.now(),date:date.value||today(),day:session.value,name:names[session.value],notes:notes.value,exercises});
- saveDB();notes.value='';message.textContent='Workout saved. Your record is stored on this device.';renderWorkout();
+ saveDB();notes.value='';message.textContent='Workout saved. Your record is stored on this device.';renderWorkout();renderProgress();
 };
 reset.onclick=()=>{renderWorkout();notes.value='';message.textContent='Entries reset.'};
 
@@ -214,7 +253,7 @@ document.getElementById('saveCardio').onclick=()=>{
  document.getElementById('cardioEffort').value='';
  document.getElementById('cardioNotes').value='';
  document.getElementById('cardioMessage').textContent='Cardio session saved.';
- renderHistory();
+ renderHistory();renderProgress();
 };
 document.getElementById('resetCardio').onclick=()=>{
  ['cardioDuration','cardioDistance','cardioNotes'].forEach(id=>document.getElementById(id).value='');
@@ -239,7 +278,7 @@ document.getElementById('saveKettlebell').onclick=()=>{
  saveDB();
  ['kbSwingWeight','kbGetupWeight','kbSwingTime','kbGetupTime','kbNotes'].forEach(id=>document.getElementById(id).value='');
  document.getElementById('kbSwingReps').value=100;document.getElementById('kbGetupReps').value=10;
- document.getElementById('kbMessage').textContent='Simple & Sinister session saved.';renderHistory();
+ document.getElementById('kbMessage').textContent='Simple & Sinister session saved.';renderHistory();renderProgress();
 };
 document.getElementById('resetKettlebell').onclick=()=>{['kbSwingWeight','kbGetupWeight','kbSwingTime','kbGetupTime','kbNotes'].forEach(id=>document.getElementById(id).value='');
  document.getElementById('kbSwingReps').value=100;document.getElementById('kbGetupReps').value=10;document.getElementById('kbMessage').textContent='Entries reset.'};
@@ -255,7 +294,9 @@ function renderHistory(){
  const entries=[
   ...(db.workouts||[]).map(w=>({kind:'workout',date:w.date,id:w.id,data:w})),
   ...(db.cardio||[]).map(c=>({kind:'cardio',date:c.date,id:c.id,data:c})),
-  ...(db.kettlebells||[]).map(k=>({kind:'kettlebell',date:k.date,id:k.id,data:k}))
+  ...(db.kettlebells||[]).map(k=>({kind:'kettlebell',date:k.date,id:k.id,data:k})),
+  ...(db.yoga||[]).map(y=>({kind:'yoga',date:y.date,id:y.id,data:y})),
+  ...(db.meditation||[]).map(m=>({kind:'meditation',date:m.date,id:m.id,data:m}))
  ].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  historyCount.textContent=entries.length+' sessions';
  if(!entries.length){historyList.innerHTML='<div class="empty">No sessions recorded yet. Log your first workout to get started.</div>';return}
@@ -263,24 +304,59 @@ function renderHistory(){
   const x=entry.data;
   if(entry.kind==='workout') return `<div class="sessioncard"><div class="topline"><div><h3>${safe(names[x.day]||x.name)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="workout" data-id="${x.id}">Delete</button></div>${x.exercises.map(e=>`<p><b>${safe(e.name)}</b> <span class="muted">${e.sets.map(set=>`${set.weight||'—'} kg × ${set.reps||'—'}${set.done?' ✓':''}`).join(' · ')}</span></p>`).join('')}${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   if(entry.kind==='cardio') return `<div class="sessioncard"><div class="topline"><div><h3>Cardio · ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="cardio" data-id="${x.id}">Delete</button></div><p>${x.duration?`<b>${x.duration} min</b>`:''}${x.duration&&x.distance?' · ':''}${x.distance?`<b>${x.distance} ${safe(x.unit)}</b>`:''}${x.effort?' · '+safe(x.effort):''}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  if(entry.kind==='yoga') return `<div class="sessioncard"><div class="topline"><div><h3>Yoga · Sun Salutation ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="yoga" data-id="${x.id}">Delete</button></div>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
+  if(entry.kind==='meditation') return `<div class="sessioncard"><div class="topline"><div><h3>Meditation · ${safe(x.type)}</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="meditation" data-id="${x.id}">Delete</button></div><p><b>${x.minutes} min</b></p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
   return `<div class="sessioncard"><div class="topline"><div><h3>Kettlebells · Simple &amp; Sinister</h3><span class="muted">${safe(formatDate(x.date))}</span></div><button class="button danger" data-log-delete="kettlebell" data-id="${x.id}">Delete</button></div><p>Swings: <b>${x.swingWeight||'—'} kg</b> · ${x.swingReps??100} reps · ${x.swingTime?`${x.swingTime} min`:'time not recorded'}<br>Turkish get-ups: <b>${x.getupWeight||'—'} kg</b> · ${x.getupReps??10} reps · ${x.getupTime?`${x.getupTime} min`:'time not recorded'}</p>${x.notes?`<p class="muted">${safe(x.notes)}</p>`:''}</div>`;
  }).join('');
- historyList.querySelectorAll('[data-log-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this session from your training log?'))return;const id=Number(b.dataset.id);if(b.dataset.logDelete==='workout')db.workouts=db.workouts.filter(x=>x.id!==id);if(b.dataset.logDelete==='cardio')db.cardio=db.cardio.filter(x=>x.id!==id);if(b.dataset.logDelete==='kettlebell')db.kettlebells=db.kettlebells.filter(x=>x.id!==id);saveDB();renderHistory()});
+ historyList.querySelectorAll('[data-log-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this session from your training log?'))return;const id=Number(b.dataset.id);if(b.dataset.logDelete==='workout')db.workouts=db.workouts.filter(x=>x.id!==id);if(b.dataset.logDelete==='cardio')db.cardio=db.cardio.filter(x=>x.id!==id);if(b.dataset.logDelete==='kettlebell')db.kettlebells=db.kettlebells.filter(x=>x.id!==id);if(b.dataset.logDelete==='yoga')db.yoga=(db.yoga||[]).filter(x=>x.id!==id);if(b.dataset.logDelete==='meditation')db.meditation=(db.meditation||[]).filter(x=>x.id!==id);saveDB();renderHistory();renderProgress()});
 }
 function renderProgress(){
- const sets=db.workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.length,0),0);
- overview.innerHTML=`<div class="metric"><strong>${db.workouts.length+(db.cardio||[]).length+(db.kettlebells||[]).length}</strong><span>Sessions</span></div><div class="metric"><strong>${sets}</strong><span>Strength sets</span></div><div class="metric"><strong>${(db.cardio||[]).length}</strong><span>Cardio sessions</span></div>`;
+ const tracker=document.getElementById('weeklyTracker');
+ const days=[];const end=new Date();end.setHours(12,0,0,0);for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);days.push({date:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),name:d.toLocaleDateString('en-GB',{weekday:'short'}),label:d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})})}
+ const exerciseDates=new Set([...(db.workouts||[]),...(db.cardio||[]),...(db.kettlebells||[])].map(x=>x.date));
+ const yogaDates=new Set((db.yoga||[]).map(x=>x.date));
+ const meditationDates=new Set((db.meditation||[]).map(x=>x.date));
+ const rows=[['Exercise',exerciseDates,'exercise-dot'],['Yoga',yogaDates,'yoga-dot'],['Meditation',meditationDates,'meditation-dot']];
+ tracker.innerHTML=rows.map(([label,dates,cls])=>`<div class="week-row"><span class="week-label">${label}</span>${days.map(d=>`<span class="day-cell"><span class="day-name">${d.name}</span><span class="day-date">${d.label}</span><i class="dot ${cls} ${dates.has(d.date)?'on':''}" title="${label}: ${d.date} ${dates.has(d.date)?'recorded':'not recorded'}" aria-label="${label} ${d.date}: ${dates.has(d.date)?'recorded':'not recorded'}"></i></span>`).join('')}</div>`).join('');
  const mainLifts=[['Bench Press',['Barbell bench press']],['Deadlift',['Barbell deadlift']],['Squat',['Barbell squat']]];
  liftProgress.innerHTML=mainLifts.map(([label,exerciseNames])=>{let best=0,latest=null;for(const w of db.workouts){for(const e of (w.exercises||[])){if(exerciseNames.includes(e.name)){for(const s of (e.sets||[])){const weight=Number(s.weight)||0;best=Math.max(best,weight);if(!latest||String(w.date||'')>String(latest.date||''))latest={date:w.date,weight};else if(String(w.date||'')===String(latest.date||''))latest.weight=Math.max(latest.weight,weight);}}}}return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+latest.weight+' kg · '+formatDate(latest.date):'Record your first session to see progress.'}</div></div>`}).join('');
  const kb=db.kettlebells||[];
  kettlebellProgress.innerHTML=[['Swing weight','swingWeight'],['Turkish get-up weight','getupWeight']].map(([label,key])=>{const entries=kb.filter(k=>Number(k[key])>0).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const best=entries.reduce((m,k)=>Math.max(m,Number(k[key])||0),0);const latest=entries[0];return `<div class="exercise"><div class="topline"><b>${label}</b><span class="tag">${best?best+' kg best':'No data'}</span></div><div class="muted">${latest?'Latest logged: '+Number(latest[key])+' kg · '+safe(formatDate(latest.date)):'Record a Simple &amp; Sinister session to see progress.'}</div></div>`}).join('');
- measurements.innerHTML=db.measurements.length?`<div class="tablewrap"><table><tr><th>Date</th><th>Weight</th><th>Waist</th><th></th></tr>${db.measurements.map((m,i)=>({m,i})).sort((a,b)=>b.m.date.localeCompare(a.m.date)).map(({m,i})=>`<tr><td>${safe(formatDate(m.date))}</td><td>${m.weight?m.weight+' kg':'—'}</td><td>${m.waist?m.waist+' in':'—'}</td><td><button class="button danger" data-measure-delete="${i}">Delete</button></td></tr>`).join('')}</table></div>`:'<p class="muted">No measurements saved yet.</p>';
- measurements.querySelectorAll('[data-measure-delete]').forEach(b=>b.onclick=()=>{if(!confirm('Delete this body measurement?'))return;db.measurements.splice(Number(b.dataset.measureDelete),1);saveDB();renderProgress()});
+ const ordered=[...(db.measurements||[])].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const latestWeight=[...ordered].reverse().find(m=>Number(m.weight)>0);
+ const latestWaist=[...ordered].reverse().find(m=>Number(m.waist)>0);
+ measurementCurrent.innerHTML=`<div class="metric"><strong>${latestWeight?Number(latestWeight.weight)+' kg':'—'}</strong><span>Current weight</span>${latestWeight?`<div class="measurement-current-date">${safe(formatDate(latestWeight.date))}</div>`:''}</div><div class="metric"><strong>${latestWaist?Number(latestWaist.waist)+' in':'—'}</strong><span>Current waist</span>${latestWaist?`<div class="measurement-current-date">${safe(formatDate(latestWaist.date))}</div>`:''}</div>`;
+ function drawHistoryGraph(id,key){const svg=document.getElementById(id);const points=ordered.filter(m=>Number(m[key])>0).map(m=>Number(m[key]));if(!points.length){svg.innerHTML='';return}const w=600,h=180,pad=18,min=Math.min(...points),max=Math.max(...points),span=max-min||1;const coords=points.map((v,i)=>[points.length===1?w/2:pad+i*(w-2*pad)/(points.length-1),h-pad-((v-min)/span)*(h-2*pad)]);svg.innerHTML=`<line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#cbd8ce" stroke-width="1"/><polyline points="${coords.map(p=>p.join(',')).join(' ')}"/>${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}`}
+ drawHistoryGraph('weightGraph','weight');drawHistoryGraph('waistGraph','waist');
 }
 addMeasure.onclick=()=>{const weight=Number(bodyweight.value)||null,w=Number(waist.value)||null;if(!weight&&!w){alert('Enter bodyweight or waist measurement.');return}db.measurements.push({date:measureDate.value||today(),weight,waist:w});saveDB();bodyweight.value='';waist.value='';renderProgress()};
 document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='year-one-workout-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);backupMessage.textContent='Backup exported.'};
-document.getElementById('import').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.workouts)||!Array.isArray(obj.measurements))throw Error();if(!confirm('Import this backup and replace the records currently in this browser?'))return;db={workouts:obj.workouts,measurements:obj.measurements,cardio:Array.isArray(obj.cardio)?obj.cardio:[],kettlebells:Array.isArray(obj.kettlebells)?obj.kettlebells:[]};saveDB();renderWorkout();backupMessage.textContent='Backup imported.'}catch(err){alert('Could not import that backup file.')}e.target.value=''};
-erase.onclick=()=>{if(confirm('Delete every workout and measurement saved in this browser? This cannot be undone.')){db={workouts:[],measurements:[],cardio:[],kettlebells:[]};saveDB();renderWorkout();renderHistory();renderProgress();backupMessage.textContent='All records deleted.'}};
+document.getElementById('import').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!Array.isArray(obj.workouts)||!Array.isArray(obj.measurements))throw Error();if(!confirm('Import this backup and replace the records currently in this browser?'))return;db={workouts:obj.workouts,measurements:obj.measurements,cardio:Array.isArray(obj.cardio)?obj.cardio:[],kettlebells:Array.isArray(obj.kettlebells)?obj.kettlebells:[],yoga:Array.isArray(obj.yoga)?obj.yoga:[],meditation:Array.isArray(obj.meditation)?obj.meditation:[]};saveDB();renderWorkout();backupMessage.textContent='Backup imported.'}catch(err){alert('Could not import that backup file.')}e.target.value=''};
+erase.onclick=()=>{if(confirm('Delete every workout and measurement saved in this browser? This cannot be undone.')){db={workouts:[],measurements:[],cardio:[],kettlebells:[],yoga:[],meditation:[]};saveDB();renderWorkout();renderHistory();renderProgress();backupMessage.textContent='All records deleted.'}};
+
+
+const yogaSequences={
+ A:{title:'Sun Salutation A',rounds:'5 rounds',steps:[
+  'Mountain','Reach','Forward Fold','Inhale – halfway lift, look forward.','Exhale – lower into Chaturanga.','Inhale – upward-facing dog.','<b>Downward-facing dog.</b>','Inhale – jump or step forward, halfway lift.','Forward Fold','Roll Up to Reach','Mountain'
+ ]},
+ B:{title:'Sun Salutation B',rounds:'3 rounds',steps:[
+  'Inhale – Chair Pose.','Forward Fold','Inhale – halfway lift.','Exhale – Chaturanga.','Inhale – upward-facing dog.','<b>Downward-facing dog.</b>','Inhale – right foot forward, Warrior I.','Exhale – Chaturanga.','Inhale – upward-facing dog.','<b>Downward-facing dog.</b>','Inhale – left foot forward, Warrior I.','Exhale – Chaturanga.','Inhale – upward-facing dog.','<b>Downward-facing dog.</b>','Inhale – jump forward, halfway lift.','Forward Fold','Inhale – Chair Pose.','Mountain'
+ ]}
+};
+function renderYogaGuidance(){
+ const choice=document.getElementById('yogaType').value;
+ const keys=choice==='A&B'?['A','B']:[choice];
+ document.getElementById('yogaGuidance').innerHTML=keys.map(key=>{const x=yogaSequences[key];return `<div class="exercise"><div class="topline"><h3>${x.title}</h3><span class="tag">${x.rounds}</span></div><ol>${x.steps.map(step=>`<li>${step}</li>`).join('')}</ol></div>`}).join('');
+}
+document.getElementById('yogaType').addEventListener('change',renderYogaGuidance);
+renderYogaGuidance();
+document.getElementById('saveYoga').onclick=()=>{
+ const type=document.getElementById('yogaType').value;
+ db.yoga=db.yoga||[];
+ db.yoga.unshift({id:Date.now(),type,date:document.getElementById('yogaDate').value||today(),notes:document.getElementById('yogaNotes').value});
+ saveDB();document.getElementById('yogaNotes').value='';document.getElementById('yogaMessage').textContent='Yoga session saved.';renderHistory();renderProgress();
+};
+document.getElementById('resetYoga').onclick=()=>{document.getElementById('yogaType').value='A';document.getElementById('yogaDate').value=today();document.getElementById('yogaNotes').value='';renderYogaGuidance();document.getElementById('yogaMessage').textContent='Entries reset.'};
 
 // Interval timer: uses a wall-clock deadline so it stays accurate between screen refreshes.
 let timerState={running:false,phase:'work',round:1,remaining:30,deadline:0,handle:null,audio:null};
@@ -349,6 +425,16 @@ document.getElementById('timerPause').onclick=()=>{if(!timerState.running)return
 document.getElementById('timerReset').onclick=()=>{timerStopLoop();timerState.running=false;timerState.phase='ready';timerState.round=1;timerState.remaining=timerSettings().work;document.getElementById('timerMessage').textContent='Timer reset.';timerRender()};
 timerInputs.forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(!timerState.running){timerState.phase='ready';timerState.round=1;timerState.remaining=timerSettings().work;timerRender()}}));
 timerState.remaining=timerSettings().work;timerRender();
+
+document.getElementById('saveMeditation').onclick=()=>{
+ const type=document.getElementById('meditationType').value;
+ const minutes=Number(document.getElementById('meditationTime').value)||0;
+ if(minutes<1){alert('Enter the meditation time in minutes.');return}
+ db.meditation=db.meditation||[];
+ db.meditation.unshift({id:Date.now(),type,minutes,date:document.getElementById('meditationDate').value||today(),notes:document.getElementById('meditationNotes').value});
+ saveDB();document.getElementById('meditationTime').value='';document.getElementById('meditationNotes').value='';document.getElementById('meditationMessage').textContent='Meditation session saved.';renderHistory();renderProgress();
+};
+document.getElementById('resetMeditation').onclick=()=>{document.getElementById('meditationType').value='Zazen';document.getElementById('meditationDate').value=today();document.getElementById('meditationTime').value='';document.getElementById('meditationNotes').value='';document.getElementById('meditationMessage').textContent='Entries reset.'};
 
 </script>
 <script>
