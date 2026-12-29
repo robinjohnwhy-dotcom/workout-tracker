@@ -1,4 +1,4 @@
-const CACHE_NAME = 'year-one-workout-tracker-v5';
+const CACHE_NAME = 'year-one-workout-tracker-v6';
 
 const APP_FILES = [
   './',
