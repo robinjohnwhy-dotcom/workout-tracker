@@ -102,6 +102,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 0 28px}
   </div>
  </div>
  <div class="panel">
+  <div class="topline"><h2>Guided meditation library</h2><span class="tag">Audio</span></div>
+  <div class="sessioncard">
+   <h3>Stoic Reflection</h3>
+   <p class="muted">20 minutes · Henry voice · Theta drone and breathing-style noise ambience</p>
+   <audio id="stoicAudio" controls preload="metadata" style="width:100%;margin-top:8px">
+    <source src="audio/stoic-reflection-theta.mp3" type="audio/mpeg">
+    Your browser does not support audio playback.
+   </audio>
+   <p class="help">Once loaded, this recording is available offline when the app has cached its audio file.</p>
+  </div>
+ </div>
+ <div class="panel">
   <label for="meditationNotes">SESSION NOTES</label><textarea id="meditationNotes" rows="2" placeholder="How it went, focus, anything to remember..."></textarea>
   <div class="actions"><button class="button primary" id="saveMeditation">Save meditation session</button><button class="button" id="resetMeditation">Reset entries</button></div>
   <p class="help" id="meditationMessage" aria-live="polite"></p>
